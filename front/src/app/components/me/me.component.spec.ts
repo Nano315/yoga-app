@@ -1,45 +1,45 @@
-import { HttpClientModule } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatSnackBarModule } from '@angular/material/snack-bar';
-import { SessionService } from 'src/app/core/service/session.service';
-
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { provideRouter } from '@angular/router';
+import { expect } from '@jest/globals';
+import { of } from 'rxjs';
+import { SessionService } from '../../core/service/session.service';
+import { UserService } from '../../core/service/user.service';
 import { MeComponent } from './me.component';
 
-describe('MeComponent', () => {
+describe('MeComponent (unitaire)', () => {
   let component: MeComponent;
   let fixture: ComponentFixture<MeComponent>;
 
-  const mockSessionService = {
-    sessionInformation: {
-      admin: true,
-      id: 1
-    }
-  }
+  const userService = { getById: jest.fn(() => of({ id: 1, email: 'user@test.com' })) };
+  const sessionService = { sessionInformation: { id: 1 } };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [MeComponent],
-      imports: [
-        MatSnackBarModule,
-        HttpClientModule,
-        MatCardModule,
-        MatFormFieldModule,
-        MatIconModule,
-        MatInputModule
+      imports: [MeComponent],
+      providers: [
+        provideRouter([]),
+        provideNoopAnimations(),
+        { provide: UserService, useValue: userService },
+        { provide: SessionService, useValue: sessionService },
       ],
-      providers: [{ provide: SessionService, useValue: mockSessionService }],
-    })
-      .compileComponents();
+    }).compileComponents();
 
     fixture = TestBed.createComponent(MeComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('charge l\'utilisateur connecté au démarrage', () => {
+    expect(userService.getById).toHaveBeenCalledWith('1');
+    expect(component.user?.email).toBe('user@test.com');
+  });
+
+  it('back revient à la page précédente', () => {
+    const backSpy = jest.spyOn(window.history, 'back').mockImplementation(() => undefined);
+
+    component.back();
+
+    expect(backSpy).toHaveBeenCalled();
   });
 });

@@ -1,27 +1,26 @@
-describe('Login spec', () => {
-  it('Login successfull', () => {
-    cy.visit('/login')
+describe('Login', () => {
+  it('connecte l\'utilisateur et affiche les sessions', () => {
+    cy.login(true);
 
-    cy.intercept('POST', '/api/auth/login', {
-      body: {
-        id: 1,
-        username: 'userName',
-        firstName: 'firstName',
-        lastName: 'lastName',
-        admin: true
-      },
-    })
+    cy.url().should('include', '/sessions');
+  });
 
-    cy.intercept(
-      {
-        method: 'GET',
-        url: '/api/session',
-      },
-      []).as('session')
+  it('affiche une erreur en cas de mauvais login / mot de passe', () => {
+    cy.intercept('POST', '/api/auth/login', { statusCode: 401 });
 
-    cy.get('input[formControlName=email]').type("yoga@studio.com")
-    cy.get('input[formControlName=password]').type(`${"test!1234"}{enter}{enter}`)
+    cy.visit('/login');
+    cy.get('input[formControlName=email]').type('yoga@studio.com');
+    cy.get('input[formControlName=password]').type('mauvais');
+    cy.get('button[type=submit]').click();
 
-    cy.url().should('include', '/sessions')
-  })
+    cy.get('.error').should('contain', 'An error occurred');
+    cy.url().should('include', '/login');
+  });
+
+  it('désactive le bouton Submit si un champ obligatoire est vide', () => {
+    cy.visit('/login');
+    cy.get('input[formControlName=email]').type('yoga@studio.com');
+
+    cy.get('button[type=submit]').should('be.disabled');
+  });
 });

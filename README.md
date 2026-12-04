@@ -105,6 +105,8 @@ Le back-end est simulé avec `cy.intercept`, il n'a pas besoin d'être lancé.
 
 ## Couverture obtenue
 
+Une copie des rapports HTML est versionnée dans `rapports-couverture/` (`back/`, `front-jest/`, `front-e2e/`) : ouvrir le fichier `index.html` de chaque dossier.
+
 | Partie | Instructions | Branches | Lignes |
 |---|---|---|---|
 | Back (JaCoCo) | 99,4 % | 97,3 % | 99,4 % |
